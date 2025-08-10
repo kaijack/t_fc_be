@@ -1,0 +1,210 @@
+basePath: /
+definitions:
+  handlers.ErrorResponse:
+    properties:
+      error:
+        example: error message
+        type: string
+    type: object
+  handlers.URLRequest:
+    properties:
+      operation:
+        description: '"canonical", "redirection", or "all"'
+        example: all
+        type: string
+      url:
+        example: https://BYFOOD.com/food-EXPeriences?query=abc/
+        type: string
+    type: object
+  handlers.URLResponse:
+    properties:
+      processed_url:
+        example: https://www.byfood.com/food-experiences
+        type: string
+    type: object
+  models.Book:
+    properties:
+      author:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      title:
+        type: string
+      year:
+        minimum: 0
+        type: integer
+    required:
+    - author
+    - title
+    - year
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: An API for managing URLs and books.
+  title: URL & Books API
+  version: "1.0"
+paths:
+  /books:
+    get:
+      description: Fetch all books from the database
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Book'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Get all books
+      tags:
+      - books
+    post:
+      consumes:
+      - application/json
+      description: Add a new book to the database
+      parameters:
+      - description: Book data
+        in: body
+        name: book
+        required: true
+        schema:
+          $ref: '#/definitions/models.Book'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Create a new book
+      tags:
+      - books
+  /books/{id}:
+    delete:
+      description: Remove a book by ID
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Delete a book
+      tags:
+      - books
+    get:
+      description: Fetch a single book using its ID
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Get a book by ID
+      tags:
+      - books
+    put:
+      consumes:
+      - application/json
+      description: Update book details by ID
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated book data
+        in: body
+        name: book
+        required: true
+        schema:
+          $ref: '#/definitions/models.Book'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Update a book
+      tags:
+      - books
+  /url/process:
+    post:
+      consumes:
+      - application/json
+      description: Accepts a URL and an operation type ("canonical", "redirection",
+        or "all") and returns the processed URL
+      parameters:
+      - description: URL processing request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.URLRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.URLResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Process and clean/redirect a given URL
+      tags:
+      - URL
+swagger: "2.0"

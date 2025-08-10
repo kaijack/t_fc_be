@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: URL Cleanup, Redirection, and Books API
+  version: "1.0.0"
+
+paths:
+  /url/process:
+    post:
+      summary: Process a URL (canonical / redirection / all)
+      tags:
+        - URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+                - operation
+              properties:
+                url:
+                  type: string
+                  example: "https://BYFOOD.com/food-EXPeriences?query=abc/"
+                operation:
+                  type: string
+                  enum: [canonical, redirection, all]
+                  example: all
+      responses:
+        "200":
+          description: processed URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  processed_url:
+                    type: string
+                    example: "https://www.byfood.com/food-experiences"
+        "400":
+          description: bad request
+
+  /books:
+    get:
+      summary: Fetch all books
+      tags:
+        - Books
+      responses:
+        "200":
+          description: list of books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+
+    post:
+      summary: Create a new book
+      tags:
+        - Books
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "201":
+          description: book created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /books/{id}:
+    get:
+      summary: Get book by ID
+      tags:
+        - Books
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: single book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: not found
+
+    put:
+      summary: Update book by ID
+      tags:
+        - Books
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "200":
+          description: updated book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+    delete:
+      summary: Delete book by ID
+      tags:
+        - Books
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: deleted successfully
+
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "The Great Gatsby"
+        author:
+          type: string
+          example: "F. Scott Fitzgerald"
+        published_year:
+          type: integer
+          example: 1925
+
+    BookInput:
+      type: object
+      required:
+        - title
+        - author
+      properties:
+        title:
+          type: string
+          example: "The Great Gatsby"
+        author:
+          type: string
+          example: "F. Scott Fitzgerald"
+        published_year:
+          type: integer
+          example: 1925
